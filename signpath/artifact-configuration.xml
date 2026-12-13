@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for Plainfold, slug: windows-x64
+
+  This file is the source of truth for the configuration that must be entered
+  (or pasted) into SignPath.io under: Project > Plainfold > Artifact
+  Configurations > windows-x64.
+
+  The GitHub Actions workflow uploads exactly these three file names as one
+  artifact, so the ZIP root holds them at the top level.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="Plainfold.exe">
+      <authenticode-sign
+        description="Plainfold portable edition"
+        description-url="https://github.com/krisstianseyer/plainfold" />
+    </pe-file>
+    <pe-file path="Plainfold-Windows-setup.exe">
+      <authenticode-sign
+        description="Plainfold installer"
+        description-url="https://github.com/krisstianseyer/plainfold" />
+    </pe-file>
+    <msi-file path="Plainfold-Windows.msi">
+      <authenticode-sign
+        description="Plainfold installer"
+        description-url="https://github.com/krisstianseyer/plainfold" />
+    </msi-file>
+  </zip-file>
+</artifact-configuration>

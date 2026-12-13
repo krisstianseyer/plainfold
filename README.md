@@ -149,3 +149,7 @@ Version 1.2 adds no runtime dependencies. The update check uses the webview's `f
 ## Open owner decisions
 
 `instructions.md` section 10 lists decisions that the owner must confirm. Implementation currently uses the document's proposed defaults. They are recorded, with the affected code, in `MILESTONES.md`. Change them before release if any default is not what you want.
+
+## License
+
+MIT. See `LICENSE`. Windows release builds are Authenticode-signed through SignPath Foundation; the signing setup is in `PACKAGING.md`.

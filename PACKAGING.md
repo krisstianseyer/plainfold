@@ -20,6 +20,8 @@ Results:
 
 `bundle.targets` is `"all"`, so Tauri produces the formats supported on the host. Windows produces NSIS and MSI. Both were install-tested; NSIS remains the default per-user installer for the checklist below.
 
+Local builds are unsigned. Release builds from CI are Authenticode-signed through SignPath; see [Windows code signing](#windows-code-signing). An unsigned build shows the SmartScreen "Windows protected your PC" panel with publisher "Unknown publisher", which is expected and not a packaging defect.
+
 Install test checklist:
 
 1. Run the NSIS installer as a normal user. The MSI is per-machine and may prompt for elevation.
@@ -136,12 +138,38 @@ Result: `src-tauri/target/release/bundle/dmg/Plainfold_<version>_<arch>.dmg`
 
 The app bundle is unsigned. On first launch macOS Gatekeeper warns; open it with right-click > Open, or `xattr -dr com.apple.quarantine /Applications/Plainfold.app`. Signing and notarization need an Apple Developer ID and are not configured.
 
+## Windows code signing
+
+Unsigned Windows builds are what trigger the SmartScreen panel in the issue reports: the installer and `Plainfold.exe` carry no Authenticode signature, so Windows shows `App: Plainfold_<version>_x64-setup.exe` and `Publisher: Unknown publisher`.
+
+Releases are signed with the free [SignPath Foundation](https://signpath.org) subscription, which signs open-source projects from their GitHub Actions builds. The certificate is issued by a publicly trusted CA and names `Krisstian Vega-Seyer` as the publisher, matching `bundle.publisher` in `src-tauri/tauri.conf.json`.
+
+### One-time setup
+
+1. Apply at <https://signpath.org/apply> for the project `krisstianseyer/plainfold`. The repository is public and MIT-licensed, and all release jobs run on GitHub-hosted runners, which is what the Foundation requires.
+2. Accept the SignPath organization invitation and create the project with slug `plainfold`, linked to the predefined trust build system *GitHub.com*. Install the [SignPath GitHub App](https://github.com/apps/signpath) on the repository.
+3. Create the signing policy `release-signing` (the policy slug the workflow passes).
+4. Create the artifact configuration `windows-x64` and paste `signpath/artifact-configuration.xml` into it. That file must stay in sync with the staged file names in `.github/workflows/build.yml`.
+5. Add the repository secrets `SIGNPATH_API_TOKEN` (an API token for a user with submitter permission on `release-signing`) and `SIGNPATH_ORGANIZATION_ID`.
+
+### What CI does
+
+The Windows job builds, stages three files (`Plainfold.exe`, `Plainfold-Windows-setup.exe`, `Plainfold-Windows.msi`), uploads them as a GitHub artifact, and on a `v*` tag submits them to SignPath. The signed files come back, `Get-AuthenticodeSignature` must report `Valid` for each, and the portable archive is rebuilt from the signed `Plainfold.exe`. `SIGNATURES.txt` records the signer subject beside the release files.
+
+Tag builds fail when `SIGNPATH_API_TOKEN` is missing, so a release cannot silently ship unsigned and re-open the SmartScreen report. Branch and pull-request builds stay unsigned and take no signing quota.
+
+Do not tag a release until step 5 is done.
+
+### Reputation
+
+Signing removes the `Unknown publisher` line and the "unrecognized app" wording. SmartScreen still builds download reputation for the certificate over time; only an EV certificate or Microsoft Trusted Signing clears a fresh certificate immediately, and neither is free. Also report a false positive once per release at <https://www.microsoft.com/en-us/wdsi/filesubmission> if a signed build is still blocked.
+
 ## CI
 
 `.github/workflows/build.yml` runs:
 
 - Frontend: `tsc --noEmit` (strict) plus the Node unit tests on Ubuntu 22.04.
-- Windows: tests plus NSIS/MSI bundles, the portable folder, and the `.7z` portable archive with checksum.
+- Windows: tests plus NSIS/MSI bundles, the portable folder, SignPath Authenticode signing of all three binaries on `v*` tags, and the `.7z` portable archive with checksum.
 - Ubuntu 22.04: tests plus `.deb` and `.AppImage`.
 - Fedora container: tests, `.rpm` build, and an RPM install check.
 - macOS: tests plus `.dmg` for `aarch64` (macos-15) and `x64` (macos-15-intel).
@@ -174,4 +202,4 @@ npm run icon
 
 ## Bundle identifier and publisher
 
-`src-tauri/tauri.conf.json` currently uses the placeholder `com.plainfold.app` and publisher `Plainfold`. Replace both with the owner's reverse-DNS identifier and legal publisher name before a public release. Changing the identifier later changes app data and config folders.
+`src-tauri/tauri.conf.json` uses the identifier `com.plainfold.app` and the publisher `Krisstian Vega-Seyer`. The publisher string feeds the NSIS and MSI metadata and must match the SignPath certificate subject, or SmartScreen shows a publisher mismatch. Changing the identifier later changes app data and config folders.
