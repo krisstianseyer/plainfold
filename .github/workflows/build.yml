@@ -212,6 +212,7 @@ jobs:
       - name: Collect release files and checksums
         run: |
           mkdir -p release
+          find artifacts -type f -name 'SIGNATURES.txt' -exec cp {} release/ \;
           find artifacts -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.deb' \
             -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.7z' \) \
             -exec cp {} release/ \;
