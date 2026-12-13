@@ -135,6 +135,7 @@ const els = {
   sidebar: document.querySelector<HTMLElement>(".sidebar")!,
   editorPane: $("editor-pane")!,
   fileName: $("file-name")!,
+  fileNameClose: $<HTMLButtonElement>("file-name-close")!,
   fileGlyph: $("file-glyph")!,
   filePathTip: $("file-path-tip")!,
   fileTags: $("file-tags")!,
@@ -1103,6 +1104,7 @@ function updateControls(): void {
   els.saveButton.disabled = !hasFile || state.currentFile?.readOnly || !state.dirty;
   els.saveButton.title = state.currentFile?.readOnly ? "This file is read-only" : "Save (Ctrl+S)";
   els.closeFile.hidden = !hasFile;
+  els.fileNameClose.hidden = !hasFile;
   if (els.menuSave) {
     els.menuSave.disabled = !hasFile || state.currentFile?.readOnly || !state.dirty;
     els.menuSave.title = state.currentFile?.readOnly
@@ -5046,6 +5048,9 @@ function wireEvents(): void {
     saveCurrent();
   });
   els.closeFile.addEventListener("click", () => {
+    closeCurrentFile();
+  });
+  els.fileNameClose.addEventListener("click", () => {
     closeCurrentFile();
   });
   els.noticeClose.addEventListener("click", dismissNotice);

@@ -1098,6 +1098,36 @@ button.side-title:hover {
   line-height: 1.25;
 }
 
+/* Close affordance on the file name itself. */
+.file-name-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 1px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--faint);
+  font-family: var(--ui-font);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.file-name-close:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.file-name-close:active {
+  background: var(--surface-2);
+}
+
 .file-actions {
   gap: 6px;
 }

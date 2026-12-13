@@ -8,3 +8,6 @@ Thumbs.db
 .vite/
 
 .worktrees/
+
+# Local release builds, attached to GitHub releases instead.
+releases/
